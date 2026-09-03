@@ -1,6 +1,12 @@
 import React, { useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Link,
+} from "react-router-dom";
+import {
   Menu,
   X,
   ArrowRight,
@@ -26,8 +32,12 @@ import {
   Bot,
   Sparkles,
   MessageCircle,
+  Star,
 } from "lucide-react";
 import "./index.css";
+import PrivacyPolicy from "./pages/PrivacyPolicy";
+import TermsConditions from "./pages/TermsConditions";
+import FAQPage from "./pages/FAQPage";
 
 const nav = [
   ["Home", "#home"],
@@ -36,6 +46,7 @@ const nav = [
   ["Values", "#values"],
   ["What We Offer", "#offer"],
   ["How It Works", "#how-it-works"],
+  ["FAQs", "/faq"],
   ["Contact", "#contact"],
 ];
 const mission = [
@@ -119,6 +130,19 @@ const qa = [
   "Who can use Workingo?",
   "How can I contact you?",
 ];
+const faq = [
+  ["Is Workingo free for workers?", "Yes. Workers can browse nearby jobs, apply and contact employers directly at no cost."],
+  ["Is there any commission for employers?", "No. Employers can post jobs and hire without paying any listing fee or commission."],
+  ["How do I apply for a job?", "Find a job, review the details and tap apply. You can also call the employer directly from the app."],
+  ["Are jobs verified?", "Yes. We verify employers and job postings so workers see real opportunities."],
+  ["What languages are supported?", "The app currently supports English, Hindi and Kannada."],
+  ["How do I contact support?", "Use the Contact form or WhatsApp link in the Contact section."],
+];
+const testimonials = [
+  ["Rahul S.", "Driver", "I found a delivery job within 2 km of my home in less than a day. The app is simple and the employer called me directly."],
+  ["Priya M.", "Small business owner", "I hired two helpers for my shop within a week. No fees, no middleman — just direct conversations."],
+  ["Arun K.", "Electrician", "Verified jobs near me and one-tap apply saved me a lot of time. I also like that there are no hidden charges."],
+];
 function response(q) {
   q = q.toLowerCase();
   if (q.includes("service") || q.includes("offer"))
@@ -135,30 +159,38 @@ function response(q) {
 }
 function Header() {
   const [open, setOpen] = useState(false);
+  const NavLink = ({ n, h }) => {
+    if (h.startsWith("/")) {
+      return (
+        <Link key={h} to={h} className="rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 hover:text-wg-green" onClick={() => setOpen(false)}>
+          {n}
+        </Link>
+      );
+    }
+    return (
+      <a key={h} href={h} className="rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 hover:text-wg-green">
+        {n}
+      </a>
+    );
+  };
   return (
     <header className="fixed top-0 inset-x-0 z-50 border-b border-slate-100/80 bg-white/90 backdrop-blur">
       <div className="container-page flex h-20 items-center justify-between">
-        <a href="#home" className="flex items-center gap-3">
+        <Link to="/" className="flex items-center gap-3">
           <img
             src="/assets/workingo-logo.png"
             className="h-12 w-12 rounded-xl object-cover"
           />
           <b className="text-2xl tracking-tight text-wg-navy">Workingo</b>
-        </a>
+        </Link>
         <nav className="hidden lg:flex items-center gap-1">
           {nav.map(([n, h]) => (
-            <a
-              key={h}
-              href={h}
-              className="rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 hover:text-wg-green"
-            >
-              {n}
-            </a>
+            <NavLink n={n} h={h} />
           ))}
         </nav>
-        <a href="#contact" className="btn-primary hidden lg:inline-flex">
+        <Link to="/contact" className="btn-primary hidden lg:inline-flex">
           Get the App <ArrowUpRight size={17} />
-        </a>
+        </Link>
         <button
           className="lg:hidden p-2"
           onClick={() => setOpen(!open)}
@@ -170,18 +202,11 @@ function Header() {
       {open && (
         <nav className="container-page border-t border-slate-100 py-3 lg:hidden">
           {nav.map(([n, h]) => (
-            <a
-              key={h}
-              href={h}
-              onClick={() => setOpen(false)}
-              className="block py-3 font-semibold"
-            >
-              {n}
-            </a>
+            <NavLink n={n} h={h} />
           ))}
-          <a href="#contact" className="btn-primary w-full">
+          <Link to="/contact" className="btn-primary w-full" onClick={() => setOpen(false)}>
             Get the App
-          </a>
+          </Link>
         </nav>
       )}
     </header>
@@ -196,6 +221,104 @@ function Heading({ eyebrow, title, copy, center = false }) {
     </div>
   );
 }
+function HeroSlider() {
+  const [index, setIndex] = useState(0);
+  const slides = [
+    {
+      title: "Find work closer to you.",
+      text: "Nearby verified jobs, one tap apply. Reach out to employers directly via call.",
+      image: "/assets/slider/slide-workers.png",
+      icon: Users,
+    },
+    {
+      title: "Hire without the middleman.",
+      text: "Free Job Posting / Listing with flexible hiring options.",
+      image: "/assets/slider/slide-employers.png",
+      icon: BriefcaseBusiness,
+    },
+    {
+      title: "Fair for all.",
+      text: "Zero commission, transparent pay ranges and support in the language you work in.",
+      image: "/assets/slider/slide-everyone.png",
+      icon: Languages,
+    },
+  ];
+  const prev = () => setIndex((i) => (i === 0 ? slides.length - 1 : i - 1));
+  const next = () => setIndex((i) => (i === slides.length - 1 ? 0 : i + 1));
+  const current = slides[index];
+  return (
+    <div className="relative mx-auto w-full max-w-xl">
+      <div className="absolute inset-10 rounded-[35%] bg-gradient-to-br from-emerald-500 to-blue-800 opacity-90" />
+      <div className="relative rounded-[2.5rem] border border-white/80 bg-white/80 p-5 shadow-soft backdrop-blur">
+        <div className="flex items-center justify-between rounded-2xl bg-white p-4 shadow-card">
+          <div className="flex items-center gap-3">
+            <img
+              src="/assets/workingo-logo.png"
+              className="h-11 w-11 rounded-xl"
+            />
+            <div>
+              <b>Workingo</b>
+              <p className="text-xs text-slate-500">Work within reach.</p>
+            </div>
+          </div>
+          <span className="pill">Verified</span>
+        </div>
+        <div className="mt-8 rounded-3xl overflow-hidden bg-wg-navy relative">
+          <div className="aspect-video relative">
+            <img
+              src={current.image}
+              alt={current.title}
+              className="w-full h-full object-cover"
+              onError={(e) => {
+                e.target.style.display = 'none';
+                e.target.nextSibling.style.display = 'flex';
+              }}
+            />
+            <div className="absolute inset-0 bg-gradient-to-br from-emerald-600/90 to-blue-900/90 items-center justify-center hidden">
+              <div className="icon-green mb-4">
+                <current.icon />
+              </div>
+              <h3 className="text-2xl font-extrabold text-white text-center px-6">{current.title}</h3>
+            </div>
+          </div>
+          <div className="p-6 text-white">
+            <p className="text-sm leading-7 text-white/80">{current.text}</p>
+            <div className="mt-6 flex items-center justify-between">
+              <div className="flex gap-2">
+                {slides.map((_, i) => (
+                  <button
+                    key={i}
+                    onClick={() => setIndex(i)}
+                    className={`h-2 rounded-full transition-all ${
+                      i === index ? "w-6 bg-white" : "w-2 bg-white/40"
+                    }`}
+                    aria-label={`Slide ${i + 1}`}
+                  />
+                ))}
+              </div>
+              <div className="flex gap-2">
+                <button
+                  onClick={prev}
+                  className="rounded-full bg-white/10 p-2 text-white hover:bg-white/20"
+                  aria-label="Previous slide"
+                >
+                  <ArrowRight size={16} className="rotate-180" />
+                </button>
+                <button
+                  onClick={next}
+                  className="rounded-full bg-white/10 p-2 text-white hover:bg-white/20"
+                  aria-label="Next slide"
+                >
+                  <ArrowRight size={16} />
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
 function Hero() {
   return (
     <section
@@ -206,7 +329,7 @@ function Hero() {
         <div>
           <span className="eyebrow">Zero Commission • 100% Fair</span>
           <h1 className="mt-6 text-5xl font-extrabold leading-[1.03] tracking-tight text-wg-navy sm:text-6xl lg:text-7xl">
-            India’s best <span className="text-wg-green">job marketplace.</span>
+            India&apos;s best <span className="text-wg-green">job marketplace.</span>
           </h1>
           <p className="mt-6 text-xl font-semibold text-slate-700">
             Real jobs. Real people. Real opportunities.
@@ -217,10 +340,10 @@ function Hero() {
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <a href="#offer" className="btn-primary">
-              I’m a Worker <ArrowRight size={17} />
+              I&apos;m a Worker <ArrowRight size={17} />
             </a>
             <a href="#contact" className="btn-secondary">
-              I’m an Employer <ArrowRight size={17} />
+              I&apos;m an Employer <ArrowRight size={17} />
             </a>
           </div>
           <div className="mt-8 flex flex-wrap gap-5 text-sm font-bold text-slate-600">
@@ -234,45 +357,7 @@ function Hero() {
             )}
           </div>
         </div>
-        <div className="relative mx-auto w-full max-w-xl">
-          <div className="absolute inset-10 rounded-[35%] bg-gradient-to-br from-emerald-500 to-blue-800 opacity-90" />
-          <div className="relative rounded-[2.5rem] border border-white/80 bg-white/80 p-5 shadow-soft backdrop-blur">
-            <div className="flex items-center justify-between rounded-2xl bg-white p-4 shadow-card">
-              <div className="flex items-center gap-3">
-                <img
-                  src="/assets/workingo-logo.png"
-                  className="h-11 w-11 rounded-xl"
-                />
-                <div>
-                  <b>Workingo</b>
-                  <p className="text-xs text-slate-500">Work within reach.</p>
-                </div>
-              </div>
-              <span className="pill">Verified</span>
-            </div>
-            <div className="mt-8 grid grid-cols-3 gap-3">
-              {[
-                ["W", "Workers"],
-                ["E", "Employers"],
-                ["S", "Students"],
-              ].map(([i, l]) => (
-                <div
-                  key={l}
-                  className="rounded-3xl bg-white p-4 text-center shadow-card"
-                >
-                  <div className="avatar">{i}</div>
-                  <p className="mt-3 text-sm font-bold">{l}</p>
-                </div>
-              ))}
-            </div>
-            <div className="mt-5 rounded-3xl bg-wg-navy p-6 text-white">
-              <b className="text-lg">Find work. Find talent.</b>
-              <p className="mt-1 text-sm text-white/70">
-                Fast, fair and free to use.
-              </p>
-            </div>
-          </div>
-        </div>
+        <HeroSlider />
       </div>
     </section>
   );
@@ -408,7 +493,7 @@ function Offer() {
           copy="One platform that serves workers and employers with the same promise — fast, fair and free to use."
           center
         />
-        <div className="mt-12 grid gap-6 lg:grid-cols-2">
+        <div className="mt-12 grid gap-6 lg:grid-cols-3">
           <article className="card bg-emerald-50 border-emerald-100">
             <div className="icon-green">
               <Users />
@@ -442,6 +527,31 @@ function Offer() {
                   {x}
                 </li>
               ))}
+            </ul>
+          </article>
+          <article className="card bg-emerald-50 border-emerald-100">
+            <div className="icon-green">
+              <Languages />
+            </div>
+            <span className="label">For Everyone</span>
+            <h3>Fair for all.</h3>
+            <p>
+              Zero commission, transparent pay ranges and support in the
+              language you work in.
+            </p>
+            <ul>
+              <li>
+                <CheckCircle2 size={18} />
+                Zero commission
+              </li>
+              <li>
+                <CheckCircle2 size={18} />
+                Transparent pay ranges
+              </li>
+              <li>
+                <CheckCircle2 size={18} />
+                Multi-language support
+              </li>
             </ul>
           </article>
         </div>
@@ -484,6 +594,66 @@ function How() {
               <h3>{t}</h3>
               <p>{d}</p>
               <CheckCircle2 className="mt-5 text-emerald-200" />
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+function FAQ() {
+  const [open, setOpen] = useState({});
+  const toggle = (i) => setOpen((o) => ({ ...o, [i]: !o[i] }));
+  return (
+    <section id="faq" className="section bg-slate-50">
+      <div className="container-page">
+        <Heading
+          eyebrow="FAQs"
+          title="Common questions, clear answers."
+          copy="Everything you need to know about using Workingo as a worker or employer."
+          center
+        />
+        <div className="mt-12 max-w-3xl mx-auto grid gap-3">
+          {faq.map(([q, a], i) => (
+            <article key={q} className="card">
+              <button
+                onClick={() => toggle(i)}
+                className="flex w-full items-center justify-between text-left"
+              >
+                <span className="font-extrabold text-wg-navy">{q}</span>
+                <span className="text-wg-green">{open[i] ? "−" : "+"}</span>
+              </button>
+              {open[i] && <p className="mt-3 text-sm leading-7 text-slate-600">{a}</p>}
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+function Testimonials() {
+  return (
+    <section id="testimonials" className="section">
+      <div className="container-page">
+        <Heading
+          eyebrow="Testimonials"
+          title="Trusted by workers and employers."
+          copy="Hear from the people who use Workingo every day."
+          center
+        />
+        <div className="mt-12 testimonials-grid">
+          {testimonials.map(([name, role, copy], i) => (
+            <article key={name} className="card">
+              <div className="flex gap-1 text-wg-green">
+                {[...Array(5)].map((_, idx) => (
+                  <Star key={idx} size={18} fill="currentColor" />
+                ))}
+              </div>
+              <p className="mt-4 text-sm leading-7 text-slate-600">"{copy}"</p>
+              <div className="mt-6 border-t pt-5">
+                <b className="block text-wg-navy">{name}</b>
+                <small className="text-slate-500">{role}</small>
+              </div>
             </article>
           ))}
         </div>
@@ -649,7 +819,7 @@ function Footer() {
         {[
           [
             "Quick Links",
-            ["Home", "Mission", "Vision", "Values", "What We Offer"],
+            ["Home", "Mission", "Vision", "Values", "What We Offer", "FAQs"],
           ],
           ["For Workers", ["Find Jobs", "How It Works", "Help & Support"]],
           ["For Employers", ["Post a Job", "How It Works", "Help & Support"]],
@@ -657,22 +827,31 @@ function Footer() {
           <div key={t}>
             <b>{t}</b>
             <ul className="mt-5 space-y-3">
-              {ls.map((x) => (
-                <li key={x}>
-                  <a
-                    href={`#${x === "Home" ? "home" : x === "Mission" ? "mission" : x === "Vision" ? "vision" : x === "Values" ? "values" : x === "What We Offer" ? "offer" : x === "How It Works" ? "how-it-works" : "contact"}`}
-                  >
-                    {x}
-                  </a>
-                </li>
-              ))}
+              {ls.map((x) => {
+                const href = x === "Home" ? "/" : x === "Mission" ? "#mission" : x === "Vision" ? "#vision" : x === "Values" ? "#values" : x === "What We Offer" ? "#offer" : x === "FAQs" ? "/faq" : x === "How It Works" ? "#how-it-works" : "#contact";
+                if (href.startsWith("/")) {
+                  return (
+                    <li key={x}>
+                      <Link to={href}>{x}</Link>
+                    </li>
+                  );
+                }
+                return (
+                  <li key={x}>
+                    <a href={href}>{x}</a>
+                  </li>
+                );
+              })}
             </ul>
           </div>
         ))}
       </div>
       <div className="container-page border-t border-white/10 py-6 text-xs text-white/50 flex flex-col gap-2 sm:flex-row sm:justify-between">
         <span>© {new Date().getFullYear()} Workingo. All rights reserved.</span>
-        <span>Privacy Policy &nbsp; | &nbsp; Terms & Conditions</span>
+        <div className="flex gap-3">
+          <Link to="/privacy-policy" className="hover:text-white">Privacy Policy</Link>
+          <Link to="/terms-conditions" className="hover:text-white">Terms & Conditions</Link>          
+        </div>
       </div>
     </footer>
   );
@@ -757,7 +936,7 @@ function Chatbot() {
     </>
   );
 }
-function App() {
+function Home() {
   return (
     <>
       <Header />
@@ -768,12 +947,26 @@ function App() {
         <Values />
         <Offer />
         <How />
+        <FAQ />
+        <Testimonials />
         <CTA />
         <Contact />
       </main>
       <Footer />
       <Chatbot />
     </>
+  );
+}
+function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+        <Route path="/terms-conditions" element={<TermsConditions />} />
+        <Route path="/faq" element={<FAQPage />} />
+      </Routes>
+    </BrowserRouter>
   );
 }
 
